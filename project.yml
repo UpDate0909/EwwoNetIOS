@@ -1,0 +1,45 @@
+name: EwwoNetIOS
+options:
+  bundleIdPrefix: com.ewwo
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  MARKETING_VERSION: "2.10.266"
+  CURRENT_PROJECT_VERSION: "210266"
+  SWIFT_VERSION: "5.9"
+targets:
+  EwwoNetIOS:
+    type: application
+    platform: iOS
+    sources:
+      - EwwoNetIOS
+      - Shared
+    info:
+      path: EwwoNetIOS/Info.plist
+    entitlements:
+      path: EwwoNetIOS/EwwoNetIOS.entitlements
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.ewwo.ewwonetios
+    dependencies:
+      - target: EwwoNetTunnelExtension
+        embed: true
+  EwwoNetTunnelExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - EwwoNetTunnelExtension
+      - Shared
+    info:
+      path: EwwoNetTunnelExtension/Info.plist
+    entitlements:
+      path: EwwoNetTunnelExtension/EwwoNetTunnelExtension.entitlements
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.ewwo.ewwonetios.tunnel
+  EwwoNetIOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - EwwoNetIOSTests
+      - Shared
+    dependencies:
+      - target: EwwoNetIOS

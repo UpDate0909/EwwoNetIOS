@@ -1,0 +1,39 @@
+name: iOS Build and Test (macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+
+jobs:
+  ios-ci:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Run Go ioscore unit tests
+        working-directory: go
+        run: go test -v -count=1 ./...
+
+      - name: Install xcodegen and gomobile
+        run: |
+          brew install xcodegen
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          gomobile init
+
+      - name: Build EwwoCore.xcframework
+        run: bash scripts/build_xcframework.sh
+
+      - name: Generate Xcode project and run simulator unit tests
+        run: |
+          xcodegen generate
+          xcodebuild test \
+            -project EwwoNetIOS.xcodeproj \
+            -scheme EwwoNetIOS \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO
